@@ -59,12 +59,28 @@ func TestMinWorkers(t *testing.T) {
 		{100, 3 * time.Second, 300},
 		{10, 1 * time.Second, 10},
 		{1, 100 * time.Millisecond, 1},
+		{3, 500 * time.Millisecond, 2},
+		{10, 150 * time.Millisecond, 2},
+		{2, 1500 * time.Millisecond, 3},
+		{2, 1500*time.Millisecond + time.Nanosecond, 4},
+		{2, 1500*time.Millisecond - time.Nanosecond, 3},
 	}
 	for _, tt := range tests {
 		rl := NewRateLimiter(tt.minRate, 0)
 		got := rl.MinWorkers(tt.timeout)
 		if got != tt.want {
 			t.Errorf("MinWorkers(%d, %v) = %d, want %d", tt.minRate, tt.timeout, got, tt.want)
+		}
+	}
+}
+
+func TestScanDefaultsMinimumWorkersFractionalTimeout(t *testing.T) {
+	for _, workers := range []int{1, 2, 5} {
+		options := ScanOptions{Workers: workers, MinRate: 3, Timeout: 500 * time.Millisecond}
+		options.defaults()
+		want := max(workers, 2)
+		if options.Workers != want {
+			t.Errorf("defaults with %d workers: got %d, want %d", workers, options.Workers, want)
 		}
 	}
 }

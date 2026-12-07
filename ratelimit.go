@@ -2,6 +2,7 @@ package gomap
 
 import (
 	"context"
+	"math"
 	"sync"
 	"time"
 )
@@ -70,8 +71,8 @@ func (rl *RateLimiter) MinWorkers(timeoutPerProbe time.Duration) int {
 	if rl == nil || rl.minRate == 0 {
 		return 0
 	}
-	// workers needed = minRate * timeout_seconds
-	needed := int(float64(rl.minRate) * timeoutPerProbe.Seconds())
+	// Round up so fractional requirements still sustain the minimum rate.
+	needed := int(math.Ceil(float64(rl.minRate) * timeoutPerProbe.Seconds()))
 	if needed < 1 {
 		needed = 1
 	}
